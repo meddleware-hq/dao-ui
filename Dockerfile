@@ -30,7 +30,7 @@ ENV VITE_NETWORK=${VITE_NETWORK} \
 RUN npm run build && npm run licenses
 
 # ── runtime stage ─────────────────────────────────────────────────────────────
-FROM quay.io/meddleware-org/static-server:0.1.14@sha256:27f3d7a61f19a95b3abfc991d813a178bc1995a15e60f16a35a8a5a6dda4ce8e
+FROM quay.io/meddleware/static-server:0.1.17@sha256:0cc2f424485e4f2bf0f0e129bf85975cdc18322e45817f789164ae2d912b4ec6
 ARG CSP
 ENV CONTENT_SECURITY_POLICY="${CSP}"
 
