@@ -13,8 +13,8 @@
 **Hosting:** none while retired; the image is built to serve on static-server (CSP and HSTS from the server); no static-host `_headers` file
 **Embedding hosts:** the dashboard — the `DaoView` route is commented out (`dashboard/src/router/index.ts`) though `@meddleware/dao-ui ^0.1.32` stays a dependency
 **VITE_\* inventory:** `VITE_NETWORK` (testnet|mainnet, baked, selects the network only), `VITE_INDEXER_URL` (optional read-indexer base URL, baked, display data), `VITE_DOCS_URL` / `VITE_DEV_URL` (footer links, baked); all public, none selects an on-chain id; all four are in `.env.example`
-**Images:** `quay.io/meddleware-org/dao-ui:0.1.34@sha256:ca085d6f5421df3268c7736257d190a00bbd136db1e14a6e24f84dd1f729bead` (published 2026-10-18 on the `v0.1.34` tag, commit `3edca2a`; cosign keyless signature verified 2026-10-18 against the workflow-anchored identity; **not deployed**, so outside the deployed-image set of `verify-digests.sh`); superseded 0.1.33 was `sha256:07656932…c685` (published 2026-10-09); last deployed `0.1.20@sha256:574a519a…3605` (still pinned in the parked overlay)
-**Base images:** build `node:24-slim@sha256:0e0ff40c…f9b6`; runtime `quay.io/meddleware-org/static-server:0.1.8@sha256:e32cf42b…4000` (0.1.7 until 0.1.33; 0.1.34 published on it; tag read from the quay.io API 2026-10-18)
+**Images:** `quay.io/meddleware/dao-ui:0.1.34@sha256:ca085d6f5421df3268c7736257d190a00bbd136db1e14a6e24f84dd1f729bead` (published 2026-10-18 on the `v0.1.34` tag, commit `3edca2a`; cosign keyless signature verified 2026-10-18 against the workflow-anchored identity; **not deployed**, so outside the deployed-image set of `verify-digests.sh`); superseded 0.1.33 was `sha256:07656932…c685` (published 2026-10-09); last deployed `0.1.20@sha256:574a519a…3605` (still pinned in the parked overlay)
+**Base images:** build `node:24-slim@sha256:0e0ff40c…f9b6`; runtime `quay.io/meddleware/static-server:0.1.8@sha256:e32cf42b…4000` (0.1.7 until 0.1.33; 0.1.34 published on it; tag read from the quay.io API 2026-10-18)
 **Runtime user:** `USER 65534:65534`   **Runtime FS:** read-only root in the parked manifest, no writable mounts
 **Deployed by:** nothing — parked at `post-bootstrap/_retired/dao-ui/overlays/default`; not in `config/images.yaml`; `sui-dao.meddleware.co.uk` is gone (no response 2026-10-09)
 **Build args:** `VITE_NETWORK`, `VITE_INDEXER_URL` and `CSP` — none secret, none a test switch
@@ -297,11 +297,11 @@ on the `NPM_PUBLISH` variable.
 
 **Severity:** Info   **Disposition:** ACCEPTED-RISK
 **Where:** `bootstrap/images/verify-digests.sh` (workspace); this repository publishes no verify command
-**Issue:** the cluster check accepts any workflow identity of `github.com/meddleware-org/dao-ui`.
+**Issue:** the cluster check accepts any workflow identity of `github.com/meddleware-hq/dao-ui`.
 **Impact:** a workflow added by someone with write access could sign an image the check would accept;
 moot while the image is not deployed and therefore not checked.
 **Remediation / evidence:** the repository is the signing boundary. The workspace script's default identity became
-workflow-anchored on 2026-10-18 (`^https://github\.com/meddleware-org/${name}/\.github/workflows/docker-publish\.yml@refs/tags/v`;
+workflow-anchored on 2026-10-18 (`^https://github\.com/meddleware-hq/${name}/\.github/workflows/docker-publish\.yml@refs/tags/v`;
 all 16 deployed and contingency images verified valid against it), but `dao-ui` is parked under `post-bootstrap/_retired/`
 and is not in `config/images.yaml`, so `verify-digests.sh` does not check this image and the disposition is unchanged.
 The new default applies automatically to the `dao-ui` entry when the app is re-enabled and added to `config/images.yaml`
@@ -658,7 +658,7 @@ in `node-ci.yml`, which both release workflows call (F11).
   2 DEFERRED (F18 maintainer; F19 re-enable gate); tests 38/38, type-check, `lint:css/js/html`,
   build, `check:licenses` and the audit gate green.
 - 2026-10-18 — published, not deployed (`v0.1.34` = `3edca2a`, npm 0.1.34 and image `0.1.34@sha256:ca085d6f5421df3268c7736257d190a00bbd136db1e14a6e24f84dd1f729bead`). Cosign keyless signature verified against the workflow-anchored identity; the app stays retired from the cluster (parked under `post-bootstrap/_retired/dao-ui`, not in `config/images.yaml`, no rollout), so there is no live check and no live header read. F19 (re-enable edit) and F18 (maintainer) unchanged; re-enabling stays gated on governance being usable.
-- 2026-10-18 — cosign identity (F17) stays ACCEPTED-RISK: the default identity in `bootstrap/images/verify-digests.sh` is now workflow-anchored (`^https://github\.com/meddleware-org/${name}/\.github/workflows/docker-publish\.yml@refs/tags/v`; 16/16 deployed and contingency images valid), but this image is not in `config/images.yaml` (retired), so the script does not verify it; the finding closes with the first cluster check after re-enable (F19). Counts unchanged.
+- 2026-10-18 — cosign identity (F17) stays ACCEPTED-RISK: the default identity in `bootstrap/images/verify-digests.sh` is now workflow-anchored (`^https://github\.com/meddleware-hq/${name}/\.github/workflows/docker-publish\.yml@refs/tags/v`; 16/16 deployed and contingency images valid), but this image is not in `config/images.yaml` (retired), so the script does not verify it; the finding closes with the first cluster check after re-enable (F19). Counts unchanged.
 - 2026-10-19 — dependency-bot status checked (read-only): `.github/dependabot.yml` carries the `ignore` rules and the repository has no open Dependabot pull requests (`gh pr list`, 2026-10-19). Versions, findings and gates were not re-examined in this pass.
   - `Dockerfile` on GitHub `main` now pins the `static-server` base at `0.1.9@sha256:af6cc284…edc72` (merged Dependabot docker PR); this repo was not re-released or redeployed for it, so the deployed image is still built on the 0.1.8 base (the stock default CSP added in 0.1.9 is replaced by this repo's own `CONTENT_SECURITY_POLICY`).
   - Dependabot policy encoded in .github/dependabot.yml (majors declined); open PRs merged 2026-10-19
